@@ -177,7 +177,7 @@ async function iniciarFirebase() {
     $("sub").textContent = "Leyendo datos…";
     try {
       const desde = new Date(Date.now() - 30 * 864e5);
-      const q = F.query(F.collection(db, "eventos"), F.where("ts", ">=", desde), F.orderBy("ts", "desc"), F.limit(20000));
+      const q = F.query(F.collection(db, "eventos"), F.where("ts", ">=", desde), F.orderBy("ts", "desc"), F.limit(10000));
       const snap = await F.getDocs(q);
       eventos = snap.docs.map(d => { const x = d.data(); return {...x, ts: x.ts.toDate()}; });
       dibujar();
