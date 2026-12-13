@@ -32,15 +32,15 @@ Para ver cómo queda sin configurar nada, abrí `index.html` en el navegador: ar
 
 ## Conectar cada app
 
-Pegá esta línea antes de `</body>` en cada app, cambiando el `data-app`:
+Copiá `jmm-tracker.js` dentro de la app y pegá esta línea antes de `</body>`, cambiando el `data-app`:
 
 ```html
-<script src="https://jorgematiasmaldonado-lab.github.io/Panel-JMM/jmm-tracker.js" data-app="pictorescate" defer></script>
+<script src="jmm-tracker.js" data-app="pictorescate" defer></script>
 ```
 
-Los `data-app` que ya están cargados en `config.js` son:
-`pictorescate`, `etac-personal`, `mesa-comando`, `tarjeta-sellos`, `guardias-nocturnas`, `bomberos-bialet`, `jarvis`.
-Si agregás una app nueva, sumala en `NOMBRES_APPS` con su nombre y su cliente.
+Si la app tiene política de seguridad (CSP), sumá `https://firestore.googleapis.com` a `connect-src`.
+Si tiene service worker, subí su versión para que los celulares tomen el cambio.
+Cada `data-app` nuevo se suma en `NOMBRES_APPS` de `config.js` con su nombre y su cliente.
 
 - Las visitas se cuentan **una por sesión**, así que recargar la página no infla los números.
 - Las pruebas en `localhost` o abriendo el archivo directo **no se cuentan**.

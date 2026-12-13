@@ -2,8 +2,10 @@
   JMM Tracker · registra visitas y errores de tus apps en Firebase (Firestore)
   Autor: Maldonado Jorge Matias · JMM Gestiones & Tecnología
 
-  Uso: pegá esta línea antes de </body> en cada app, cambiando data-app:
-  <script src="https://jorgematiasmaldonado-lab.github.io/Panel-JMM/jmm-tracker.js" data-app="pictorescate" defer></script>
+  Uso: copiá este archivo dentro de tu app y pegá esta línea antes de </body>,
+  cambiando data-app por el nombre de la app:
+  <script src="jmm-tracker.js" data-app="pictorescate" defer></script>
+  (Si la app tiene política de seguridad CSP, sumá https://firestore.googleapis.com a connect-src.)
 
   No guarda datos personales: solo un identificador al azar por dispositivo,
   el tipo de dispositivo, el navegador y la hora.
