@@ -1,19 +1,33 @@
 rules_version = '2';
 // Reglas del Panel JMM · Autor: Maldonado Jorge Matias
 // Cualquiera puede ESCRIBIR un evento (con formato válido), pero solo vos podés LEERLOS.
+// Los nombres de dispositivos solo los podés leer y escribir vos.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function esAdmin() {
+      return request.auth != null
+          && request.auth.token.email == "jorgematiasmaldonado@gmail.com"
+          && request.auth.token.email_verified == true;
+    }
+    function texto(campo, max) {
+      return request.resource.data[campo] is string && request.resource.data[campo].size() <= max;
+    }
+
     match /eventos/{id} {
-      allow read: if request.auth != null
-                  && request.auth.token.email == "jorgematiasmaldonado@gmail.com"
-                  && request.auth.token.email_verified == true;
+      allow read: if esAdmin();
       allow create: if request.resource.data.keys().hasOnly(
                          ['app','tipo','uid','dispositivo','navegador','hora','ruta','mensaje','ts'])
                     && request.resource.data.tipo in ['visita','error','evento']
-                    && request.resource.data.app is string && request.resource.data.app.size() <= 40
-                    && request.resource.data.mensaje.size() <= 300
+                    && texto('app', 40) && texto('uid', 40) && texto('dispositivo', 10)
+                    && texto('navegador', 20) && texto('ruta', 120) && texto('mensaje', 300)
+                    && request.resource.data.hora is int
                     && request.resource.data.ts == request.time;
       allow update, delete: if false;
+    }
+
+    match /dispositivos/{uid} {
+      allow read, write: if esAdmin();
     }
   }
 }

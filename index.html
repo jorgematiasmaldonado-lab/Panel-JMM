@@ -55,6 +55,16 @@ td .n{font-weight:600;font-size:14px}td .c{display:block;font-size:11px;color:va
 .vacio{color:var(--mut);font-size:13px;padding:14px 0;text-align:center}
 #login{max-width:420px;margin:12vh auto;text-align:center}
 #login img{height:70px;margin-bottom:14px}#login p{color:#9ec3e6;margin:10px 0 22px;font-size:14px;line-height:1.5}
+.este{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px dashed #22d3ee55;border-radius:12px;background:#22d3ee0d;font-size:13px;color:#b9d2ee;margin-bottom:8px}
+.este code{color:var(--cy);font-size:13px}
+.bt{padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:#0e1c34;color:#cfe3f7;font-size:12px;cursor:pointer}
+.bt.on{border-color:var(--am);color:var(--am)}
+.estrella{background:none;border:none;font-size:17px;cursor:pointer;color:#3b5478;line-height:1}.estrella.on{color:var(--am);text-shadow:0 0 8px #fbbf2488}
+.dn-n{font-weight:600;font-size:14px;cursor:pointer;border-bottom:1px dashed #3b5478}.dn-n.sin{color:#9ec3e6;font-weight:500}
+.dn-c{display:block;font-size:11px;color:var(--mut);font-family:ui-monospace,monospace}
+.inp{background:#0b1326;border:1px solid var(--cy);border-radius:6px;color:#fff;padding:4px 7px;font-size:13px;width:170px}
+.tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:9px;background:#13284a;color:#9ec3e6;margin:1px 2px}
+.mio{font-size:10px;color:var(--am);border:1px solid #fbbf2455;border-radius:9px;padding:1px 6px;margin-left:6px}
 footer{margin-top:24px;text-align:center;font-size:11px;color:#4d6a8f;letter-spacing:1px}
 .filtro{display:none;font-size:12px;color:var(--cy);cursor:pointer}
 @media (max-width:1000px){.k4{grid-template-columns:repeat(2,1fr)}.g21{grid-template-columns:1fr}}
@@ -78,6 +88,7 @@ footer{margin-top:24px;text-align:center;font-size:11px;color:#4d6a8f;letter-spa
     <div class="sp"></div>
     <span class="chip" data-d="7">7 días</span>
     <span class="chip" data-d="30">30 días</span>
+    <span class="chip" id="chipMios" title="Oculta tus propias visitas">Ocultar mis dispositivos</span>
     <span class="chip live" id="estado">En línea</span>
     <button class="btn" id="btnSalir" style="display:none">Salir</button>
   </header>
@@ -96,6 +107,11 @@ footer{margin-top:24px;text-align:center;font-size:11px;color:#4d6a8f;letter-spa
   <div class="card" style="margin-top:16px"><div class="h"><b>Mis apps</b><small>tocá una para filtrar</small></div>
     <div style="overflow-x:auto"><table><thead><tr><th>App</th><th>Visitas</th><th>Usuarios</th><th>Errores</th><th class="hide-m">Última visita</th><th class="hide-m">Participación</th></tr></thead><tbody id="tabla"></tbody></table></div></div>
 
+  <div class="card" style="margin-top:16px"><div class="h"><b>Dispositivos</b><small id="ndisp"></small></div>
+    <div class="este" id="esteDisp"></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Dispositivo</th><th>Visitas</th><th class="hide-m">Apps que usó</th><th>Última</th><th>Mío</th></tr></thead><tbody id="tablaDisp"></tbody></table></div>
+    <div class="vacio" style="text-align:left;padding:8px 0 0">Tocá el nombre para ponerle uno. Los nombres solo los ves vos.</div></div>
+
   <div class="grid g21" style="margin-top:16px">
     <div class="card"><div class="h"><b>¿A qué hora se usan?</b><small>día y hora</small></div><div id="heat"></div></div>
     <div class="card"><div class="h"><b>Últimos errores</b><small id="nerr"></small></div><div class="errs" id="errs"></div></div>
@@ -113,6 +129,14 @@ const DEMO = new URLSearchParams(location.search).has("demo") || !CFG.firebase.a
 const COLORES = ["#22d3ee","#a78bfa","#f472b6","#34d399","#fbbf24","#60a5fa","#fb923c","#e879f9"];
 const DIAS_SEM = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
 let eventos = [], dias = Math.min(CFG.DIAS || 30, 30), appSel = null;
+let dispositivos = {}, guardarRemoto = null, editando = null, errorReglas = false, verTodos = false;
+let ocultarMios = false; try { ocultarMios = localStorage.getItem("jmm_ocultar_mios") === "1"; } catch (e) {}
+// Código de este dispositivo (el mismo que usa el tracker en las apps de este sitio)
+let miUid = null;
+try { miUid = localStorage.getItem("jmm_uid"); if (!miUid) { miUid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("jmm_uid", miUid); } } catch (e) {}
+// Todo lo que viene de la base se limpia antes de mostrarlo: cualquiera puede escribir registros
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const corto = u => String(u || "").slice(0, 6);
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("es-AR");
 const nombre = a => (CFG.NOMBRES_APPS[a] || {}).nombre || a;
@@ -180,6 +204,11 @@ async function iniciarFirebase() {
       const q = F.query(F.collection(db, "eventos"), F.where("ts", ">=", desde), F.orderBy("ts", "desc"), F.limit(10000));
       const snap = await F.getDocs(q);
       eventos = snap.docs.map(d => { const x = d.data(); return {...x, ts: x.ts.toDate()}; });
+      guardarRemoto = (uid, datos) => F.setDoc(F.doc(db, "dispositivos", uid), datos, {merge: true});
+      try {
+        const sd = await F.getDocs(F.collection(db, "dispositivos"));
+        sd.forEach(d => dispositivos[d.id] = d.data());
+      } catch (e) { errorReglas = true; }
       dibujar();
     } catch (e) { $("sub").textContent = "Error al leer datos: " + e.message; $("estado").className = "chip demo"; $("estado").textContent = "Sin conexión"; }
   });
@@ -228,10 +257,12 @@ function hace(d) { const m = Math.round((Date.now() - d) / 6e4); if (m < 60) ret
 
 function dibujar() {
   const desde = Date.now() - dias * 864e5;
-  const todos = eventos.filter(e => e.ts >= desde);
+  const mios = new Set(Object.entries(dispositivos).filter(([, d]) => d.mio).map(([u]) => u));
+  const todos = eventos.filter(e => e.ts >= desde && !(ocultarMios && mios.has(e.uid)));
   const ev = appSel ? todos.filter(e => e.app === appSel) : todos;
   const vis = ev.filter(e => e.tipo === "visita"), errs = ev.filter(e => e.tipo === "error");
   document.querySelectorAll(".chip[data-d]").forEach(c => c.classList.toggle("on", +c.dataset.d === dias));
+  $("chipMios").classList.toggle("on", ocultarMios);
   $("sub").textContent = `Últimos ${dias} días · ${appSel ? nombre(appSel) : "todas las apps"} · actualizado ${new Date().toLocaleTimeString("es-AR", {hour: "2-digit", minute: "2-digit", hourCycle: "h23"})} h`;
   $("filtro").style.display = appSel ? "inline" : "none"; $("filtro").textContent = appSel ? `· ${nombre(appSel)} ✕` : "";
 
@@ -268,7 +299,7 @@ function dibujar() {
   $("dona").innerHTML = dona(di, pct(di[0].v) + "%", "DESDE CELULAR");
   $("donaLeg").innerHTML = di.map(i => `<div class="lg"><i style="background:${i.c};box-shadow:0 0 8px ${i.c}"></i>${i.n}<b>${pct(i.v)}%</b></div>`).join("");
   const nv = Object.entries(contarPor(vis, e => e.navegador)).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  $("navs").innerHTML = nv.length ? nv.map(([n, v]) => `<div class="hb"><span>${n}</span><div class="bar"><div style="width:${pct(v)}%"></div></div><b>${pct(v)}%</b></div>`).join("") : `<div class="vacio">Sin datos todavía</div>`;
+  $("navs").innerHTML = nv.length ? nv.map(([n, v]) => `<div class="hb"><span>${esc(n)}</span><div class="bar"><div style="width:${pct(v)}%"></div></div><b>${pct(v)}%</b></div>`).join("") : `<div class="vacio">Sin datos todavía</div>`;
 
   // Tabla de apps (siempre sobre todas)
   const porApp = {};
@@ -278,7 +309,7 @@ function dibujar() {
   const maxV = Math.max(1, ...filas.map(f => f[1].v));
   $("tabla").innerHTML = filas.map(([a, p], i) => {
     const c = COLORES[i % COLORES.length], activo = p.ult && Date.now() - p.ult < 2 * 864e5;
-    return `<tr class="app ${appSel === a ? "sel" : ""}" data-a="${a}"><td><span class="dot" style="background:${activo ? "var(--gr)" : "#3b5478"};box-shadow:0 0 8px ${activo ? "var(--gr)" : "transparent"}"></span><span class="n">${nombre(a)}</span><span class="c" style="margin-left:17px">${cliente(a)}</span></td><td>${fmt(p.v)}</td><td>${fmt(p.u.size)}</td><td class="${p.e ? "err" : ""}">${p.e}</td><td class="hide-m" style="color:#9ec3e6">${p.ult ? hace(p.ult) : "—"}</td><td class="hide-m"><span class="share" style="width:${Math.max(4, p.v / maxV * 120)}px;background:linear-gradient(90deg,${c},#1e3a8a)"></span></td></tr>`;
+    return `<tr class="app ${appSel === a ? "sel" : ""}" data-a="${esc(a)}"><td><span class="dot" style="background:${activo ? "var(--gr)" : "#3b5478"};box-shadow:0 0 8px ${activo ? "var(--gr)" : "transparent"}"></span><span class="n">${esc(nombre(a))}</span><span class="c" style="margin-left:17px">${esc(cliente(a))}</span></td><td>${fmt(p.v)}</td><td>${fmt(p.u.size)}</td><td class="${p.e ? "err" : ""}">${p.e}</td><td class="hide-m" style="color:#9ec3e6">${p.ult ? hace(p.ult) : "—"}</td><td class="hide-m"><span class="share" style="width:${Math.max(4, p.v / maxV * 120)}px;background:linear-gradient(90deg,${c},#1e3a8a)"></span></td></tr>`;
   }).join("");
   document.querySelectorAll("tr.app").forEach(tr => tr.onclick = () => { appSel = appSel === tr.dataset.a ? null : tr.dataset.a; dibujar(); });
 
@@ -295,9 +326,50 @@ function dibujar() {
   // Errores recientes
   const ultErr = errs.sort((a, b) => b.ts - a.ts).slice(0, 25);
   $("nerr").textContent = errs.length ? `${errs.length} en el período` : "";
-  $("errs").innerHTML = ultErr.length ? ultErr.map(e => `<div class="er"><span class="t">${e.ts.toLocaleDateString("es-AR", {day: "2-digit", month: "2-digit"})} ${e.ts.toLocaleTimeString("es-AR", {hour: "2-digit", minute: "2-digit", hourCycle: "h23"})}</span><div><b>${nombre(e.app)}</b><code>${(e.mensaje || "").replace(/</g, "&lt;")}</code></div></div>`).join("") : `<div class="vacio ok">Sin errores en este período ✓</div>`;
+  dibujarDispositivos(vis);
+  $("errs").innerHTML = ultErr.length ? ultErr.map(e => `<div class="er"><span class="t">${e.ts.toLocaleDateString("es-AR", {day: "2-digit", month: "2-digit"})} ${e.ts.toLocaleTimeString("es-AR", {hour: "2-digit", minute: "2-digit", hourCycle: "h23"})}</span><div><b>${esc(nombre(e.app))}</b><code>${esc(e.mensaje)}</code></div></div>`).join("") : `<div class="vacio ok">Sin errores en este período ✓</div>`;
 }
 
+function dibujarDispositivos(vis) {
+  const por = {};
+  vis.forEach(e => { const d = por[e.uid] ||= {v: 0, apps: new Set(), ult: e.ts, tipo: e.dispositivo, nav: e.navegador}; d.v++; d.apps.add(e.app); if (e.ts >= d.ult) { d.ult = e.ts; d.tipo = e.dispositivo; d.nav = e.navegador; } });
+  const prio = u => (u === miUid ? 2 : 0) + ((dispositivos[u] || {}).mio ? 1 : 0);
+  const todasFilas = Object.entries(por).sort((a, b) => prio(b[0]) - prio(a[0]) || b[1].ult - a[1].ult);
+  const filas = verTodos ? todasFilas : todasFilas.slice(0, 10);
+  const icono = {celular: "📱", pc: "💻", tablet: "📲"};
+  $("ndisp").textContent = errorReglas ? "Falta actualizar las reglas de Firestore para guardar nombres" : `${todasFilas.length} en el período`;
+  $("ndisp").style.color = errorReglas ? "#fca5a5" : "";
+  const yo = dispositivos[miUid] || {};
+  $("esteDisp").innerHTML = miUid ? `<span>Este dispositivo: <code>${esc(corto(miUid))}</code>${yo.nombre ? " · " + esc(yo.nombre) : ""}</span>
+    <button class="bt ${yo.mio ? "on" : ""}" id="btnEsMio">${yo.mio ? "★ Marcado como mío" : "Este dispositivo es mío"}</button>` : "No se pudo leer el código de este dispositivo.";
+  if ($("btnEsMio")) $("btnEsMio").onclick = () => guardarDisp(miUid, {mio: !yo.mio});
+  $("tablaDisp").innerHTML = filas.length ? filas.map(([u, d]) => {
+    const info = dispositivos[u] || {}, esEste = u === miUid;
+    const nom = editando === u
+      ? `<input class="inp" id="inpNom" maxlength="40" value="${esc(info.nombre || "")}" placeholder="Ej.: PC del kiosco">`
+      : `<span class="dn-n ${info.nombre ? "" : "sin"}" data-u="${esc(u)}">${info.nombre ? esc(info.nombre) : "Sin nombre"}</span>${esEste ? '<span class="mio">ESTE</span>' : ""}`;
+    const apps = [...d.apps].map(a => `<span class="tag">${esc(nombre(a))}</span>`).join("");
+    return `<tr><td>${icono[d.tipo] || "❔"} ${nom}<span class="dn-c" style="margin-left:24px">${esc(corto(u))} · ${esc(d.nav)}</span></td><td>${fmt(d.v)}</td><td class="hide-m" style="white-space:normal;text-align:left">${apps}</td><td style="color:#9ec3e6">${hace(d.ult)}</td><td><button class="estrella ${info.mio ? "on" : ""}" data-u="${esc(u)}" title="Marcar como mío">★</button></td></tr>`;
+  }).join("") + (todasFilas.length > 10 ? `<tr><td colspan="5" style="text-align:center"><button class="bt" id="btnVerTodos">${verTodos ? "Ver menos" : `Ver todos (${todasFilas.length})`}</button></td></tr>` : "") : `<tr><td colspan="5" class="vacio">Todavía no hay visitas en este período</td></tr>`;
+  if ($("btnVerTodos")) $("btnVerTodos").onclick = () => { verTodos = !verTodos; dibujar(); };
+  document.querySelectorAll(".dn-n").forEach(el => el.onclick = () => { editando = el.dataset.u; dibujar(); });
+  document.querySelectorAll(".estrella").forEach(el => el.onclick = () => guardarDisp(el.dataset.u, {mio: !(dispositivos[el.dataset.u] || {}).mio}));
+  const inp = $("inpNom");
+  if (inp) {
+    inp.focus();
+    let listo = false;
+    const fin = ok => { if (listo) return; listo = true; const u = editando; editando = null; if (ok) guardarDisp(u, {nombre: inp.value.trim().slice(0, 40)}); else dibujar(); };
+    inp.onkeydown = e => { if (e.key === "Enter") fin(true); if (e.key === "Escape") fin(false); };
+    inp.onblur = () => fin(true);
+  }
+}
+async function guardarDisp(uid, datos) {
+  dispositivos[uid] = {...(dispositivos[uid] || {}), ...datos};
+  if (DEMO || !guardarRemoto) { dibujar(); return; }
+  try { await guardarRemoto(uid, datos); errorReglas = false; } catch (e) { errorReglas = true; }
+  dibujar();
+}
+$("chipMios").onclick = () => { ocultarMios = !ocultarMios; try { localStorage.setItem("jmm_ocultar_mios", ocultarMios ? "1" : "0"); } catch (e) {} dibujar(); };
 document.querySelectorAll(".chip[data-d]").forEach(c => c.onclick = () => { dias = +c.dataset.d; dibujar(); });
 $("filtro").onclick = () => { appSel = null; dibujar(); };
 
