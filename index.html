@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Maldonado Jorge Matias">
+<title>Panel JMM · Uso de mis apps</title>
+<link rel="icon" href="logo-jmm.png">
+<style>
+:root{--bg:#0b1326;--card:#0f2140;--line:#1f3a60;--txt:#e6f1ff;--mut:#6f8fb6;--cy:#22d3ee;--vi:#a78bfa;--pk:#f472b6;--gr:#34d399;--am:#fbbf24;--rd:#f87171}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:radial-gradient(1100px 600px at 80% -10%,#123a63 0%,transparent 60%),radial-gradient(900px 500px at -10% 110%,#2a1b5c 0%,transparent 55%),var(--bg);background-attachment:fixed;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt)}
+body:before{content:'';position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#22d3ee0a 1px,transparent 1px),linear-gradient(90deg,#22d3ee0a 1px,transparent 1px);background-size:40px 40px}
+.wrap{position:relative;max-width:1400px;margin:0 auto;padding:20px 22px 40px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+header img{height:46px}
+.tit h1{font-size:22px;font-weight:700}.tit h1 em{font-style:normal;color:var(--cy)}
+.tit p{font-size:12px;color:var(--mut);letter-spacing:1.5px;margin-top:3px;text-transform:uppercase}
+.sp{flex:1}
+.chip{padding:7px 13px;border:1px solid var(--line);border-radius:20px;font-size:13px;color:#9ec3e6;background:#0e1c34;cursor:pointer;user-select:none}
+.chip.on{border-color:var(--cy);color:#fff;box-shadow:0 0 12px #22d3ee44}
+.live{color:var(--gr);border-color:#34d39955;cursor:default}.live:before{content:'● ';text-shadow:0 0 8px var(--gr)}
+.demo{color:var(--am);border-color:#fbbf2455;cursor:default}
+.btn{padding:8px 14px;border-radius:10px;border:1px solid var(--cy);background:#22d3ee1a;color:#fff;font-size:13px;cursor:pointer}
+.grid{display:grid;gap:16px}
+.k4{grid-template-columns:repeat(4,1fr)}
+.g21{grid-template-columns:1.6fr 1fr}
+.card{background:linear-gradient(160deg,#10223fdd,#0c1830dd);border:1px solid var(--line);border-radius:16px;padding:16px 18px;position:relative;box-shadow:0 10px 30px #00000055,inset 0 1px 0 #ffffff0d;min-width:0}
+.card:after{content:'';position:absolute;top:0;left:18px;width:50px;height:2px;background:var(--cy);box-shadow:0 0 10px var(--cy)}
+.h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:10px}
+.h b{font-size:15px}.h small{font-size:11px;color:var(--mut);letter-spacing:1.5px;text-transform:uppercase}
+.kl{font-size:11px;letter-spacing:2.5px;color:var(--mut);text-transform:uppercase}
+.kv{font-size:32px;font-weight:800;margin-top:6px}.kd{font-size:12px;margin-top:2px}
+.ks{margin-top:6px;height:38px}
+.leg{display:flex;gap:14px;font-size:12px;color:#9ec3e6;flex-wrap:wrap}.leg i{display:inline-block;width:10px;height:3px;margin-right:6px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10px;letter-spacing:1.5px;color:var(--mut);text-align:right;font-weight:600;padding:6px 6px;text-transform:uppercase}
+th:first-child,td:first-child{text-align:left}
+td{padding:9px 6px;border-top:1px solid #18304f;text-align:right;white-space:nowrap}
+td:first-child{white-space:normal}
+tr.app{cursor:pointer}tr.app:hover td{background:#22d3ee0d}tr.app.sel td{background:#22d3ee1f}
+td .n{font-weight:600;font-size:14px}td .c{display:block;font-size:11px;color:var(--mut);font-weight:400}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:9px;vertical-align:middle}
+.share{display:inline-block;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--cy),#1e3a8a);box-shadow:0 0 8px #22d3ee66;vertical-align:middle}
+.err{color:var(--rd)}.ok{color:var(--gr)}
+.dn{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.lg{font-size:13px;color:#b9d2ee;display:flex;align-items:center;gap:8px;margin:8px 0;min-width:170px}.lg i{width:9px;height:9px;border-radius:3px}.lg b{margin-left:auto;color:#fff}
+.hb{display:flex;align-items:center;gap:8px;font-size:12px;color:#b9d2ee;margin:7px 0}.hb span:first-child{width:70px}.hb .bar{flex:1;height:8px;background:#13284a;border-radius:4px;overflow:hidden}.hb .bar div{height:100%;background:linear-gradient(90deg,var(--vi),var(--cy))}.hb b{width:38px;text-align:right;color:#fff}
+.heat{display:grid;grid-template-columns:30px repeat(24,1fr);gap:3px;font-size:9px;color:var(--mut)}
+.heat div.c{aspect-ratio:1;border-radius:3px;background:#13284a}
+.heat .lb{display:flex;align-items:center}.heat .hh{text-align:center}
+.errs{max-height:300px;overflow:auto}
+.er{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:8px 0;border-top:1px solid #18304f;font-size:12px}
+.er:first-child{border:none}.er .t{color:var(--mut);font-family:ui-monospace,monospace;font-size:11px}.er b{display:block;font-size:13px}.er code{color:#fca5a5;font-size:11px;word-break:break-word}
+.vacio{color:var(--mut);font-size:13px;padding:14px 0;text-align:center}
+#login{max-width:420px;margin:12vh auto;text-align:center}
+#login img{height:70px;margin-bottom:14px}#login p{color:#9ec3e6;margin:10px 0 22px;font-size:14px;line-height:1.5}
+footer{margin-top:24px;text-align:center;font-size:11px;color:#4d6a8f;letter-spacing:1px}
+.filtro{display:none;font-size:12px;color:var(--cy);cursor:pointer}
+@media (max-width:1000px){.k4{grid-template-columns:repeat(2,1fr)}.g21{grid-template-columns:1fr}}
+@media (max-width:560px){td .c{margin-left:17px!important}td,th{padding:8px 4px}.wrap{padding:14px 12px 30px}.kv{font-size:26px}.hide-m{display:none}header img{height:38px}.heat{font-size:8px;gap:2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="login" class="card" style="display:none">
+  <img src="logo-jmm.png" alt="JMM">
+  <h2>Panel de uso</h2>
+  <p id="loginMsg">Ingresá con tu cuenta de Google para ver las estadísticas de tus apps.</p>
+  <button class="btn" id="btnLogin">Ingresar con Google</button>
+</div>
+
+<div id="panel" style="display:none">
+  <header>
+    <img src="logo-jmm.png" alt="JMM">
+    <div class="tit"><h1>Uso de mis <em>apps</em></h1><p id="sub">Cargando…</p></div>
+    <div class="sp"></div>
+    <span class="chip" data-d="7">7 días</span>
+    <span class="chip" data-d="30">30 días</span>
+    <span class="chip live" id="estado">En línea</span>
+    <button class="btn" id="btnSalir" style="display:none">Salir</button>
+  </header>
+
+  <div class="grid k4" id="kpis"></div>
+
+  <div class="grid g21" style="margin-top:16px">
+    <div class="card"><div class="h"><div><b>Visitas por día</b> <span class="filtro" id="filtro"></span></div>
+      <div class="leg"><span><i style="background:var(--cy)"></i>Visitas</span><span><i style="background:var(--vi)"></i>Usuarios</span><span><i style="background:var(--rd)"></i>Errores</span></div></div>
+      <div id="linea"></div></div>
+    <div class="card"><div class="h"><b>Dispositivos</b><small>de dónde entran</small></div>
+      <div class="dn"><div id="dona"></div><div id="donaLeg"></div></div>
+      <div class="h" style="margin-top:10px"><b style="font-size:13px">Navegadores</b></div><div id="navs"></div></div>
+  </div>
+
+  <div class="card" style="margin-top:16px"><div class="h"><b>Mis apps</b><small>tocá una para filtrar</small></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>App</th><th>Visitas</th><th>Usuarios</th><th>Errores</th><th class="hide-m">Última visita</th><th class="hide-m">Participación</th></tr></thead><tbody id="tabla"></tbody></table></div></div>
+
+  <div class="grid g21" style="margin-top:16px">
+    <div class="card"><div class="h"><b>¿A qué hora se usan?</b><small>día y hora</small></div><div id="heat"></div></div>
+    <div class="card"><div class="h"><b>Últimos errores</b><small id="nerr"></small></div><div class="errs" id="errs"></div></div>
+  </div>
+
+  <footer>JMM GESTIONES &amp; TECNOLOGÍA · Panel desarrollado por Maldonado Jorge Matias</footer>
+</div>
+</div>
+
+<script src="config.js"></script>
+<script type="module">
+const CFG = window.JMM_CONFIG;
+const FB_VER = "10.12.2";
+const DEMO = new URLSearchParams(location.search).has("demo") || !CFG.firebase.apiKey || CFG.firebase.apiKey.startsWith("PEGAR");
+const COLORES = ["#22d3ee","#a78bfa","#f472b6","#34d399","#fbbf24","#60a5fa","#fb923c","#e879f9"];
+const DIAS_SEM = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+let eventos = [], dias = Math.min(CFG.DIAS || 30, 30), appSel = null;
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("es-AR");
+const nombre = a => (CFG.NOMBRES_APPS[a] || {}).nombre || a;
+const cliente = a => (CFG.NOMBRES_APPS[a] || {}).cliente || "";
+
+// ---------- Datos de muestra (modo demo) ----------
+function datosDemo() {
+  const apps = Object.keys(CFG.NOMBRES_APPS), peso = [9, 7, 4, 10, 3, 5, 2], out = [];
+  const navs = ["Chrome","Chrome","Chrome","Samsung","Safari","Edge","Firefox"];
+  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const ahora = Date.now();
+  apps.forEach((a, i) => {
+    const usuarios = Array.from({length: 8 + peso[i] * 4}, (_, k) => a + k);
+    for (let d = 0; d < 30; d++) {
+      const crec = 0.5 + (30 - d) / 40, finde = [0, 6].includes(new Date(ahora - d * 864e5).getDay()) ? 0.6 : 1;
+      const n = Math.round(peso[i] * crec * finde * (0.6 + r() * 0.8));
+      for (let k = 0; k < n; k++) {
+        const h = Math.min(23, Math.max(0, Math.round(8 + r() * 6 + (r() < .4 ? r() * 9 : 0))));
+        const f = new Date(ahora - d * 864e5); f.setHours(h, Math.floor(r() * 60));
+        if (f > ahora) continue;
+        out.push({app: a, tipo: "visita", uid: usuarios[Math.floor(r() * usuarios.length)], dispositivo: r() < .68 ? "celular" : r() < .85 ? "pc" : "tablet", navegador: navs[Math.floor(r() * navs.length)], hora: h, ts: f});
+        if (r() < .025) out.push({app: a, tipo: "error", uid: usuarios[0], dispositivo: "celular", navegador: "Chrome", hora: h, ts: f,
+          mensaje: ["TypeError: Cannot read properties of null (reading 'value') · app.js:142", "Promesa: Failed to fetch", "ReferenceError: firebase is not defined · index.html:88", "QuotaExceededError: localStorage lleno"][Math.floor(r() * 4)]});
+      }
+    }
+  });
+  return out;
+}
+
+// ---------- Firebase ----------
+async function iniciarFirebase() {
+  const {initializeApp} = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`);
+  const A = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-auth.js`);
+  const F = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-firestore.js`);
+  const app = initializeApp(CFG.firebase), auth = A.getAuth(app), db = F.getFirestore(app);
+  const prov = new A.GoogleAuthProvider();
+  $("btnLogin").onclick = () => A.signInWithPopup(auth, prov).catch(() => A.signInWithRedirect(auth, prov));
+  $("btnSalir").onclick = () => A.signOut(auth);
+  A.onAuthStateChanged(auth, async user => {
+    if (!user) { $("panel").style.display = "none"; $("login").style.display = "block"; return; }
+    if (user.email.toLowerCase() !== CFG.EMAIL_ADMIN.toLowerCase()) {
+      $("loginMsg").textContent = `La cuenta ${user.email} no tiene acceso a este panel.`;
+      $("btnLogin").textContent = "Usar otra cuenta"; $("btnLogin").onclick = () => A.signOut(auth);
+      $("login").style.display = "block"; return;
+    }
+    $("login").style.display = "none"; $("panel").style.display = "block"; $("btnSalir").style.display = "";
+    $("sub").textContent = "Leyendo datos…";
+    try {
+      const desde = new Date(Date.now() - 30 * 864e5);
+      const q = F.query(F.collection(db, "eventos"), F.where("ts", ">=", desde), F.orderBy("ts", "desc"), F.limit(20000));
+      const snap = await F.getDocs(q);
+      eventos = snap.docs.map(d => { const x = d.data(); return {...x, ts: x.ts.toDate()}; });
+      dibujar();
+    } catch (e) { $("sub").textContent = "Error al leer datos: " + e.message; $("estado").className = "chip demo"; $("estado").textContent = "Sin conexión"; }
+  });
+}
+
+// ---------- Gráficos SVG ----------
+function sparkline(vals, color, w = 220, h = 38) {
+  const mx = Math.max(...vals, 1), n = vals.length;
+  const pts = vals.map((v, i) => [i * w / (n - 1 || 1), h - 3 - v / mx * (h - 6)]);
+  const d = "M" + pts.map(p => p.map(x => x.toFixed(1)).join(",")).join(" L");
+  const id = "s" + Math.random().toString(36).slice(2, 7);
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".4"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${w},${h} L0,${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 3px ${color})"/></svg>`;
+}
+function curva(pts) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], cx = (x0 + x1) / 2; d += ` C${cx},${y0} ${cx},${y1} ${x1},${y1}`; }
+  return d;
+}
+function lineChart(labels, series) {
+  const chico = innerWidth < 560, W = chico ? 420 : 760, H = chico ? 220 : 260, L = 32, B = 26, T = 12, R = 10;
+  const mx = Math.max(1, ...series.flatMap(s => s.vals)), top = Math.ceil(mx / 5) * 5 || 5;
+  const x = i => L + i * (W - L - R) / (labels.length - 1 || 1), y = v => H - B - v / top * (H - B - T);
+  let g = "";
+  for (let k = 0; k <= 4; k++) { const v = top * k / 4; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#1e3a5f" stroke-dasharray="3 5"/><text x="${L - 6}" y="${y(v) + 4}" fill="#5b7aa3" font-size="10" text-anchor="end">${Math.round(v)}</text>`; }
+  const paso = Math.ceil(labels.length / (chico ? 5 : 8));
+  labels.forEach((l, i) => { if ((i % paso === 0 && labels.length - 1 - i >= paso / 2) || i === labels.length - 1) g += `<text x="${x(i)}" y="${H - 6}" fill="#5b7aa3" font-size="10" text-anchor="middle">${l}</text>`; });
+  series.forEach((s, j) => {
+    const pts = s.vals.map((v, i) => [x(i), y(v)]), d = curva(pts);
+    if (j === 0) g += `<defs><linearGradient id="la" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".4"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${x(labels.length - 1)},${H - B} L${L},${H - B}Z" fill="url(#la)"/>`;
+    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${j === 0 ? 2.6 : 2}" ${s.dash ? 'stroke-dasharray="5 4"' : ""} style="filter:drop-shadow(0 0 5px ${s.color})"/>`;
+  });
+  const ult = series[0].vals.at(-1);
+  g += `<circle cx="${x(labels.length - 1)}" cy="${y(ult)}" r="4" fill="#0b1326" stroke="${series[0].color}" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+}
+function dona(items, centro, sub) {
+  const R = 58, C = 2 * Math.PI * R, tot = items.reduce((a, b) => a + b.v, 0) || 1; let off = 0, arcs = "";
+  items.forEach(it => { const L = C * it.v / tot; if (L > 0) arcs += `<circle r="${R}" cx="75" cy="75" fill="none" stroke="${it.c}" stroke-width="15" stroke-dasharray="${Math.max(L - 3, 0.1)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 75 75)" style="filter:drop-shadow(0 0 4px ${it.c})"/>`; off += L; });
+  return `<svg width="150" height="150"><circle r="${R}" cx="75" cy="75" fill="none" stroke="#13284a" stroke-width="15"/>${arcs}<text x="75" y="76" fill="#fff" font-size="24" font-weight="800" text-anchor="middle">${centro}</text><text x="75" y="94" fill="#7fa3c9" font-size="9" letter-spacing="1.5" text-anchor="middle">${sub}</text></svg>`;
+}
+
+// ---------- Armado del panel ----------
+function contarPor(arr, f) { const m = {}; arr.forEach(e => { const k = f(e); m[k] = (m[k] || 0) + 1; }); return m; }
+function claveDia(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function hace(d) { const m = Math.round((Date.now() - d) / 6e4); if (m < 60) return `hace ${m} min`; const h = Math.round(m / 60); if (h < 24) return `hace ${h} h`; return `hace ${Math.round(h / 24)} d`; }
+
+function dibujar() {
+  const desde = Date.now() - dias * 864e5;
+  const todos = eventos.filter(e => e.ts >= desde);
+  const ev = appSel ? todos.filter(e => e.app === appSel) : todos;
+  const vis = ev.filter(e => e.tipo === "visita"), errs = ev.filter(e => e.tipo === "error");
+  document.querySelectorAll(".chip[data-d]").forEach(c => c.classList.toggle("on", +c.dataset.d === dias));
+  $("sub").textContent = `Últimos ${dias} días · ${appSel ? nombre(appSel) : "todas las apps"} · actualizado ${new Date().toLocaleTimeString("es-AR", {hour: "2-digit", minute: "2-digit", hourCycle: "h23"})} h`;
+  $("filtro").style.display = appSel ? "inline" : "none"; $("filtro").textContent = appSel ? `· ${nombre(appSel)} ✕` : "";
+
+  // Serie diaria
+  const etiquetas = [], kv = [], ku = [], ke = [], ka = [];
+  for (let d = dias - 1; d >= 0; d--) {
+    const f = new Date(Date.now() - d * 864e5), k = claveDia(f);
+    const delDia = ev.filter(e => claveDia(e.ts) === k);
+    etiquetas.push(f.getDate() + "/" + (f.getMonth() + 1));
+    kv.push(delDia.filter(e => e.tipo === "visita").length);
+    ku.push(new Set(delDia.filter(e => e.tipo === "visita").map(e => e.uid)).size);
+    ke.push(delDia.filter(e => e.tipo === "error").length);
+    ka.push(new Set(todos.filter(e => e.tipo === "visita" && claveDia(e.ts) === k).map(e => e.app)).size);
+  }
+  const appsActivas = new Set(todos.filter(e => e.tipo === "visita").map(e => e.app));
+  const usuarios = new Set(vis.map(e => e.uid)).size;
+  const mitad = Math.floor(dias / 2), a1 = kv.slice(0, mitad).reduce((a, b) => a + b, 0), a2 = kv.slice(-mitad).reduce((a, b) => a + b, 0);
+  const tend = a1 ? Math.round((a2 - a1) / a1 * 100) : 0;
+  const tasaErr = vis.length ? (errs.length / vis.length * 100) : 0;
+  const kpis = [
+    ["Visitas", fmt(vis.length), (tend >= 0 ? "▲ " : "▼ ") + Math.abs(tend) + "% en la 2.ª mitad del período", kv, "#22d3ee", tend >= 0 ? "ok" : "err"],
+    ["Usuarios únicos", fmt(usuarios), "dispositivos distintos", ku, "#a78bfa", ""],
+    ["Errores", fmt(errs.length), tasaErr.toFixed(1) + "% de las visitas", ke, "#f87171", errs.length ? "err" : "ok"],
+    ["Apps activas", appsActivas.size, "apps usadas por día", ka, "#34d399", ""],
+  ];
+  $("kpis").innerHTML = kpis.map(([l, v, d, s, c, cl]) => `<div class="card"><div class="kl">${l}</div><div class="kv">${v}</div><div class="kd ${cl}" style="${cl ? "" : "color:" + c}">${d}</div><div class="ks">${sparkline(s, c)}</div></div>`).join("");
+
+  $("linea").innerHTML = lineChart(etiquetas, [{vals: kv, color: "#22d3ee"}, {vals: ku, color: "#a78bfa", dash: true}, {vals: ke, color: "#f87171"}]);
+
+  // Dispositivos y navegadores
+  const dv = contarPor(vis, e => e.dispositivo);
+  const di = [["celular", "Celular", "#22d3ee"], ["pc", "PC", "#a78bfa"], ["tablet", "Tablet", "#f472b6"]].map(([k, n, c]) => ({n, c, v: dv[k] || 0}));
+  const pct = v => vis.length ? Math.round(v / vis.length * 100) : 0;
+  $("dona").innerHTML = dona(di, pct(di[0].v) + "%", "DESDE CELULAR");
+  $("donaLeg").innerHTML = di.map(i => `<div class="lg"><i style="background:${i.c};box-shadow:0 0 8px ${i.c}"></i>${i.n}<b>${pct(i.v)}%</b></div>`).join("");
+  const nv = Object.entries(contarPor(vis, e => e.navegador)).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  $("navs").innerHTML = nv.length ? nv.map(([n, v]) => `<div class="hb"><span>${n}</span><div class="bar"><div style="width:${pct(v)}%"></div></div><b>${pct(v)}%</b></div>`).join("") : `<div class="vacio">Sin datos todavía</div>`;
+
+  // Tabla de apps (siempre sobre todas)
+  const porApp = {};
+  todos.forEach(e => { const p = porApp[e.app] ||= {v: 0, u: new Set(), e: 0, ult: null}; if (e.tipo === "visita") { p.v++; p.u.add(e.uid); if (!p.ult || e.ts > p.ult) p.ult = e.ts; } if (e.tipo === "error") p.e++; });
+  Object.keys(CFG.NOMBRES_APPS).forEach(a => porApp[a] ||= {v: 0, u: new Set(), e: 0, ult: null});
+  const filas = Object.entries(porApp).sort((a, b) => b[1].v - a[1].v);
+  const maxV = Math.max(1, ...filas.map(f => f[1].v));
+  $("tabla").innerHTML = filas.map(([a, p], i) => {
+    const c = COLORES[i % COLORES.length], activo = p.ult && Date.now() - p.ult < 2 * 864e5;
+    return `<tr class="app ${appSel === a ? "sel" : ""}" data-a="${a}"><td><span class="dot" style="background:${activo ? "var(--gr)" : "#3b5478"};box-shadow:0 0 8px ${activo ? "var(--gr)" : "transparent"}"></span><span class="n">${nombre(a)}</span><span class="c" style="margin-left:17px">${cliente(a)}</span></td><td>${fmt(p.v)}</td><td>${fmt(p.u.size)}</td><td class="${p.e ? "err" : ""}">${p.e}</td><td class="hide-m" style="color:#9ec3e6">${p.ult ? hace(p.ult) : "—"}</td><td class="hide-m"><span class="share" style="width:${Math.max(4, p.v / maxV * 120)}px;background:linear-gradient(90deg,${c},#1e3a8a)"></span></td></tr>`;
+  }).join("");
+  document.querySelectorAll("tr.app").forEach(tr => tr.onclick = () => { appSel = appSel === tr.dataset.a ? null : tr.dataset.a; dibujar(); });
+
+  // Mapa de calor: día de la semana x hora
+  const m = Array.from({length: 7}, () => Array(24).fill(0));
+  vis.forEach(e => m[e.ts.getDay()][e.hora ?? e.ts.getHours()]++);
+  const mxH = Math.max(1, ...m.flat());
+  let hh = `<div></div>` + Array.from({length: 24}, (_, h) => `<div class="hh">${h % 3 === 0 ? h : ""}</div>`).join("");
+  [1, 2, 3, 4, 5, 6, 0].forEach(d => {
+    hh += `<div class="lb">${DIAS_SEM[d]}</div>` + m[d].map((v, h) => { const t = v / mxH; return `<div class="c" title="${DIAS_SEM[d]} ${h} h: ${v} visitas" style="${v ? `background:rgba(34,211,238,${(0.15 + t * 0.85).toFixed(2)});box-shadow:0 0 ${Math.round(t * 10)}px rgba(34,211,238,${(t * .7).toFixed(2)})` : ""}"></div>`; }).join("");
+  });
+  $("heat").innerHTML = `<div class="heat">${hh}</div>`;
+
+  // Errores recientes
+  const ultErr = errs.sort((a, b) => b.ts - a.ts).slice(0, 25);
+  $("nerr").textContent = errs.length ? `${errs.length} en el período` : "";
+  $("errs").innerHTML = ultErr.length ? ultErr.map(e => `<div class="er"><span class="t">${e.ts.toLocaleDateString("es-AR", {day: "2-digit", month: "2-digit"})} ${e.ts.toLocaleTimeString("es-AR", {hour: "2-digit", minute: "2-digit", hourCycle: "h23"})}</span><div><b>${nombre(e.app)}</b><code>${(e.mensaje || "").replace(/</g, "&lt;")}</code></div></div>`).join("") : `<div class="vacio ok">Sin errores en este período ✓</div>`;
+}
+
+document.querySelectorAll(".chip[data-d]").forEach(c => c.onclick = () => { dias = +c.dataset.d; dibujar(); });
+$("filtro").onclick = () => { appSel = null; dibujar(); };
+
+if (DEMO) {
+  eventos = datosDemo();
+  $("panel").style.display = "block"; $("estado").className = "chip demo"; $("estado").textContent = "Modo demo";
+  dibujar();
+} else {
+  iniciarFirebase();
+}
+</script>
+</body>
+</html>
