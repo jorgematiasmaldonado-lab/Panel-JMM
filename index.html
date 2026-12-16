@@ -137,6 +137,9 @@ try { miUid = localStorage.getItem("jmm_uid"); if (!miUid) { miUid = Math.random
 // Todo lo que viene de la base se limpia antes de mostrarlo: cualquiera puede escribir registros
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const corto = u => String(u || "").slice(0, 6);
+// "Script error." sin detalles: lo genera el navegador cuando falla un script de otro sitio
+// (extensiones, traductor, navegador interno de WhatsApp o Instagram). No viene del código de la app.
+const esRuido = e => e.tipo === "error" && /^Script error\.?\s*$/i.test(String(e.mensaje || "").trim());
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("es-AR");
 const nombre = a => (CFG.NOMBRES_APPS[a] || {}).nombre || a;
@@ -260,7 +263,7 @@ function dibujar() {
   const mios = new Set(Object.entries(dispositivos).filter(([, d]) => d.mio).map(([u]) => u));
   const todos = eventos.filter(e => e.ts >= desde && !(ocultarMios && mios.has(e.uid)));
   const ev = appSel ? todos.filter(e => e.app === appSel) : todos;
-  const vis = ev.filter(e => e.tipo === "visita"), errs = ev.filter(e => e.tipo === "error");
+  const vis = ev.filter(e => e.tipo === "visita"), errs = ev.filter(e => e.tipo === "error" && !esRuido(e)), ruido = ev.filter(esRuido).length;
   document.querySelectorAll(".chip[data-d]").forEach(c => c.classList.toggle("on", +c.dataset.d === dias));
   $("chipMios").classList.toggle("on", ocultarMios);
   $("sub").textContent = `Últimos ${dias} días · ${appSel ? nombre(appSel) : "todas las apps"} · actualizado ${new Date().toLocaleTimeString("es-AR", {hour: "2-digit", minute: "2-digit", hourCycle: "h23"})} h`;
@@ -303,7 +306,7 @@ function dibujar() {
 
   // Tabla de apps (siempre sobre todas)
   const porApp = {};
-  todos.forEach(e => { const p = porApp[e.app] ||= {v: 0, u: new Set(), e: 0, ult: null}; if (e.tipo === "visita") { p.v++; p.u.add(e.uid); if (!p.ult || e.ts > p.ult) p.ult = e.ts; } if (e.tipo === "error") p.e++; });
+  todos.forEach(e => { const p = porApp[e.app] ||= {v: 0, u: new Set(), e: 0, ult: null}; if (e.tipo === "visita") { p.v++; p.u.add(e.uid); if (!p.ult || e.ts > p.ult) p.ult = e.ts; } if (e.tipo === "error" && !esRuido(e)) p.e++; });
   Object.keys(CFG.NOMBRES_APPS).forEach(a => porApp[a] ||= {v: 0, u: new Set(), e: 0, ult: null});
   const filas = Object.entries(porApp).sort((a, b) => b[1].v - a[1].v);
   const maxV = Math.max(1, ...filas.map(f => f[1].v));
@@ -325,7 +328,8 @@ function dibujar() {
 
   // Errores recientes
   const ultErr = errs.sort((a, b) => b.ts - a.ts).slice(0, 25);
-  $("nerr").textContent = errs.length ? `${errs.length} en el período` : "";
+  $("nerr").textContent = [errs.length ? `${errs.length} en el período` : "", ruido ? `${ruido} externos ocultos` : ""].filter(Boolean).join(" · ");
+  $("nerr").title = ruido ? "Errores sin detalles de extensiones del navegador o de navegadores internos (WhatsApp, Instagram). No vienen de tus apps." : "";
   dibujarDispositivos(vis);
   $("errs").innerHTML = ultErr.length ? ultErr.map(e => `<div class="er"><span class="t">${e.ts.toLocaleDateString("es-AR", {day: "2-digit", month: "2-digit"})} ${e.ts.toLocaleTimeString("es-AR", {hour: "2-digit", minute: "2-digit", hourCycle: "h23"})}</span><div><b>${esc(nombre(e.app))}</b><code>${esc(e.mensaje)}</code></div></div>`).join("") : `<div class="vacio ok">Sin errores en este período ✓</div>`;
 }
